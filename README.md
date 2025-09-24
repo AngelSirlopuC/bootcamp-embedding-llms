@@ -265,7 +265,7 @@ public class EmbeddingClient {
     private final OkHttpClient http = new OkHttpClient();
 
     // 🔹 Contexto fijo que se añadirá a cada palabra
-    private static final String EMBEDDING_CONTEXT = "This is a single word in context of everyday language: ";
+    private static final String EMBEDDING_CONTEXT = "Esta es una sola palabra en el idioma español: ";
 
     public List<Double> embed(String word) {
         try {
@@ -437,8 +437,8 @@ import java.util.Random;
 
 public class WordPicker {
   private static final Map<String, List<String>> TOPIC_WORDS = new HashMap<String, List<String>>() {{
-    put("general", Arrays.asList("dog", "cat", "sky", "sea", "mountain", "book", "school", "food", "music"));
-    put("animals", Arrays.asList("dog", "cat", "wolf", "fox", "cow", "horse", "sheep", "tiger", "monkey", "dolphin"));
+    put("general", Arrays.asList("perro", "gato", "cielo", "mar", "montaña", "libro", "escuela", "comida", "música"));
+    put("animals", Arrays.asList("perro", "gato", "lobo", "zorro", "vaca", "caballo", "oveja", "tigre", "mono", "delfín"));
   }};
 
   public static String pick(String topic) {
