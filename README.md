@@ -340,26 +340,59 @@ package com.example.contextia.core;
 import java.util.List;
 
 public class SimilarityUtil {
-  public static double cosine(List<Double> a, List<Double> b) {
-    if (a == null || b == null || a.size() != b.size()) return -1.0;
-    double dot = 0.0, na = 0.0, nb = 0.0;
-    for (int i = 0; i < a.size(); i++) {
-      double x = a.get(i);
-      double y = b.get(i);
-      dot += x * y;
-      na += x * x;
-      nb += y * y;
-    }
-    if (na == 0 || nb == 0) return -1.0;
-    return dot / (Math.sqrt(na) * Math.sqrt(nb));
-  }
 
-  // Mapea [-1, 1] a [0, 100]
-  public static int toPercentage(double cosine) {
-    double pct = (cosine + 1.0) / 2.0 * 100.0;
-    if (pct < 0) pct = 0; if (pct > 100) pct = 100;
-    return (int)Math.round(Math.max(0, cos) * 100.0);
-  }
+    public enum ScaleMode {
+        RAW,        // Coseno directo [0..1]
+        LINEAR,     // Reescalado lineal con min/max empíricos
+        SIGMOID     // Curva en S para enfatizar extremos
+    }
+
+    // Coseno clásico
+    public static double cosine(List<Double> a, List<Double> b) {
+        if (a == null || b == null || a.size() != b.size()) return -1.0;
+        double dot = 0.0, na = 0.0, nb = 0.0;
+        for (int i = 0; i < a.size(); i++) {
+            double x = a.get(i);
+            double y = b.get(i);
+            dot += x * y;
+            na += x * x;
+            nb += y * y;
+        }
+        if (na == 0 || nb == 0) return -1.0;
+        return dot / (Math.sqrt(na) * Math.sqrt(nb)); // [-1..1]
+    }
+
+    // Convierte coseno en porcentaje según el modo elegido
+    public static int toPercentage(double cos, ScaleMode mode) {
+        if (cos < 0) cos = 0; // cortamos negativos (no relación)
+
+        switch (mode) {
+            case RAW -> {
+                // [0..1] → [0..100] directo
+                return (int) Math.round(cos * 100.0);
+            }
+            case LINEAR -> {
+                // Reescalado con min/max empíricos
+                double min = 0.2;  // ≈ sin relación
+                double max = 0.85; // ≈ muy fuerte
+                double val = (cos - min) / (max - min);
+                if (val < 0) val = 0;
+                if (val > 1) val = 1;
+                return (int) Math.round(val * 100);
+            }
+            case SIGMOID -> {
+                // Escala en S para enfatizar extremos
+                double val = 1 / (1 + Math.exp(-12 * (cos - 0.5)));
+                return (int) Math.round(val * 100);
+            }
+            default -> throw new IllegalArgumentException("Modo no soportado: " + mode);
+        }
+    }
+
+    // Helper con modo por defecto
+    public static int toPercentage(double cos) {
+        return toPercentage(cos, ScaleMode.LINEAR); // por defecto LINEAR
+    }
 }
 ```
 
